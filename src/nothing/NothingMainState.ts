@@ -180,12 +180,12 @@ export class NothingMainState extends State {
         200,
       )
         .promise.then(() => {
-          this.starsBackground.filters[0].bloomScale = 2;
+          (this.starsBackground.filters[0] as Filters.AdvancedBloomFilter).bloomScale = 2;
           this._targetStarBrightness *= 2;
           this._backgroundTargetBrightness = 2;
           this._targetGreenlightScale.x = 0.8;
           this._targetGreenlightScale.y = 0.8;
-          this.greenLight.filters[0].threshold = 1;
+          (this.greenLight.filters[0] as Filters.AdvancedBloomFilter).threshold = 1;
           this.cityForeground_green.visible = true;
           this.greenLight.visible = true;
           return HelperFunctions.TWEENAsPromise(
@@ -303,7 +303,7 @@ export class NothingMainState extends State {
       )
         .promise.then(() => {
           this._backgroundTargetBrightness = 2;
-          this.starsBackground.filters[0].bloomScale = 2;
+          (this.starsBackground.filters[0] as Filters.AdvancedBloomFilter).bloomScale = 2;
           HelperFunctions.TWEENAsPromise(
             this,
             "_backgroundTargetBrightness",
@@ -535,7 +535,7 @@ export class NothingMainState extends State {
       );
       this.greenLight.alpha =
         this._targetGreenlightBrightness + Math.sin(counter) * 0.1;
-      this.greenLight.filters[0].brightness =
+      (this.greenLight.filters[0] as Filters.AdvancedBloomFilter).brightness =
         this._targetGreenlightBrightness + Math.sin(counter) * 0.1;
       this.cityForeground_green.alpha = this.greenLight.alpha;
     });
@@ -1036,7 +1036,7 @@ export class NothingMainState extends State {
         : 1;
 
     if (this.cityForeground && this.cityForeground.filters?.[0])
-      this.cityForeground.filters[0].brightness = Math.max(
+      (this.cityForeground.filters[0] as Filters.AdvancedBloomFilter).brightness = Math.max(
         0,
         this._backgroundTargetBrightness +
           Math.sin(now * this._brightnessSpeed) * this._brightnessVariance,
@@ -1044,8 +1044,8 @@ export class NothingMainState extends State {
 
     if (this.starsBackground && this.starsBackground.filters?.[0]) {
       this.starsBackground.rotation += 0.00003;
-      this.starsBackground.filters[0].brightness = HelperFunctions.lerp(
-        this.starsBackground.filters[0].brightness,
+      (this.starsBackground.filters[0] as Filters.AdvancedBloomFilter).brightness = HelperFunctions.lerp(
+        (this.starsBackground.filters[0] as Filters.AdvancedBloomFilter).brightness,
         this._targetStarBrightness +
           Math.sin(now * this._starBrightnessFlickerSpeed) *
             this._starBrightnessFlickerVariance,

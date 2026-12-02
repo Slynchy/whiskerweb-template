@@ -9,6 +9,7 @@ import { TargetType } from "./deckbuilder/Types/TargetType";
 import { CardEffectTypes } from "./deckbuilder/Types/CardEffectTypes";
 import { DamageTypes } from "./deckbuilder/Types/DamageTypes";
 import { NothingMainState } from "./nothing/NothingMainState";
+import { Demo3DState } from "./demo3d/Demo3DState";
 // import {Application, autoDetectRenderer, Container, Graphics} from "pixi.js";
 
 async function main() {
@@ -16,7 +17,8 @@ async function main() {
 
   const engine = new Engine();
   await engine.init(
-    new NothingMainState(),
+    new Demo3DState(),
+    // new NothingMainState(),
     // new TestState(),
     // new M22Scene("katawa_1.json"),
     // new HelldiversScene(),
@@ -156,7 +158,12 @@ async function main() {
     //   turnStack: [],
     // }),
     {
-      renderType: "webgpu",
+      // WebGPU where the browser has it, falling back to WebGL automatically.
+      // Add ?renderer=webgl to the URL to try the WebGL path on a WebGPU browser.
+      renderType:
+        new URLSearchParams(window.location.search).get("renderer") === "webgl"
+          ? "webgl"
+          : "webgpu",
       adjustHeightForBannerAd: false,
       antialias: true,
       autoInitAnalytics: false,

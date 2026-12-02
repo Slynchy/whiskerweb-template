@@ -3,6 +3,7 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 const TerserPlugin = require("terser-webpack-plugin");
+const framework = require("./whiskerweb.paths");
 
 module.exports = {
   mode: "production",
@@ -43,6 +44,13 @@ module.exports = {
   ],
   resolve: {
     extensions: [".tsx", ".ts", ".js"],
+    alias: {
+      // Compile the framework from source (see whiskerweb.paths.js)
+      whiskerweb$: framework.entry,
+      "whiskerweb/dist": framework.src,
+    },
+    // The framework's dependencies first, so there is only ever one copy of pixi.js
+    modules: [framework.nodeModules, "node_modules"],
   },
   output: {
     filename: "bundle.js",

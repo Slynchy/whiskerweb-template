@@ -4,9 +4,26 @@
     "sourceMap": true,
     "strict": false,
     "noImplicitReturns": false,
-    "moduleResolution": "node",
+    // "bundler" reads package "exports" maps, which the framework's 3D imports need
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "target": "es6",
-    "jsx": "react"
+    "jsx": "react",
+    "skipLibCheck": true,
+    // "whiskerweb" is compiled from source: the git submodule if it has been fetched,
+    // otherwise a sibling checkout. Keep in sync with whiskerweb.paths.js.
+    "paths": {
+      "whiskerweb": [
+        "./src/lib/whiskerweb/src/index.ts",
+        "../whiskerweb/src/index.ts"
+      ],
+      // Deep imports written against the built package keep working from source
+      "whiskerweb/dist/*": [
+        "./src/lib/whiskerweb/src/*",
+        "../whiskerweb/src/*"
+      ]
+    }
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*"],
+  "exclude": ["src/lib/whiskerweb/node_modules", "src/lib/whiskerweb/dist"]
 }
