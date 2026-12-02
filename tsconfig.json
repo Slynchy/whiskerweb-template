@@ -4,14 +4,23 @@
     "sourceMap": true,
     "strict": false,
     "noImplicitReturns": false,
-    // "bundler" reads package "exports" maps, which the framework's 3D imports need
+    // The bundler (esbuild) resolves modules; "bundler" also reads package "exports"
+    // maps, which the framework's 3D imports need
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "es6",
+    // The APIs the code may use (Promise.allSettled, padStart, ...); matches the
+    // "target" in esbuild.config.js
+    "lib": ["es2020", "dom", "dom.iterable"],
+    // Class fields are assigned in the constructor (the behaviour "target": "es6"
+    // implies, stated outright because esbuild reads it here). Pixi subclasses that
+    // redeclare an inherited property rely on it.
+    "useDefineForClassFields": false,
     "jsx": "react",
     "skipLibCheck": true,
     // "whiskerweb" is compiled from source: the git submodule if it has been fetched,
-    // otherwise a sibling checkout. Keep in sync with whiskerweb.paths.js.
+    // otherwise a sibling checkout. This is for the type-checker; the build resolves it
+    // through whiskerweb.paths.js, so keep the two in sync.
     "paths": {
       "whiskerweb": [
         "./src/lib/whiskerweb/src/index.ts",
