@@ -9,6 +9,7 @@ import {
   FlatMaterial,
   GameObject3D,
   Graphics,
+  Helpers,
   IAssetDescriptor,
   Light3DComponent,
   LoaderType,
@@ -40,9 +41,19 @@ const ASSETS: IAssetDescriptor[] = [
   { key: "sky", path: "env/sky.hdr", type: LoaderType.ENVIRONMENT },
 ];
 
+/**
+ * Phones and tablets have very dense screens and far less GPU power than a desktop, so
+ * the demo runs a lighter configuration there. Everything it changes is marked with
+ * LOW_POWER below; in rough order of how much each one saves:
+ *   1. the 3D resolution limit (fewer pixels to shade)
+ *   2. no bloom (no extra full-screen HDR passes)
+ *   3. cheaper shadows (smaller maps, fewer cascades, fewer casters)
+ */
+const LOW_POWER = Helpers.isMobile();
+
 const WALK_RADIUS = 3;
 const DRIVE_RADIUS = 9;
-const RING_COUNT = 480;
+const RING_COUNT = LOW_POWER ? 240 : 480;
 const RING_RADIUS = 14;
 
 /**
@@ -80,7 +91,10 @@ export class Demo3DState extends State {
     // The scene's 3D view is created on first use; createView3D lets us pick its
     // options up front. 2D objects added to the scene draw over it.
     const view = this.scene.createView3D({
-      shadowQuality: "high",
+      // 3D cost scales with the pixels shaded, so cap the scene's resolution (in
+      // texels per CSS pixel). The 2D HUD is unaffected and stays sharp.
+      maxResolution: LOW_POWER ? 1.5 : 2,
+      shadowQuality: LOW_POWER ? "medium" : "high",
       // An HDR sky holds light brighter than white, so use a filmic curve
       toneMapping: "aces",
       exposure: 0.8,
@@ -95,11 +109,14 @@ export class Demo3DState extends State {
     this.createShapes();
     this.createInstancedRing();
     this.createParticles();
-    this.createBloom(_engine);
+    if (!LOW_POWER) this.createBloom(_engine);
     this.createHUD();
 
-    // The scene's built-in camera, driven by the mouse / touch
-    this.scene.camera3d.position.set(0, 5, 13);
+    // The scene's built-in camera, driven by the mouse / touch. The field of view is
+    // vertical, so a portrait screen sees a narrow slice: start further back there.
+    const renderManager = _engine.getRenderManager();
+    const portrait = renderManager.height > renderManager.width;
+    this.scene.camera3d.position.set(0, portrait ? 9 : 5, portrait ? 26 : 13);
     const cameraRig = new GameObject3D("CameraRig");
     cameraRig.addComponent(
       new OrbitCameraComponent({
@@ -125,8 +142,12 @@ export class Demo3DState extends State {
         color: 0xfff2dc,
         intensity: 3,
         castShadow: true,
-        // Cascades keep shadows sharp near the camera across a large scene
-        shadow: { cascades: 3, maxDistance: 60 },
+        // Cascades keep shadows sharp near the camera across a large scene. Each one
+        // is another pass over the shadow casters, so use fewer on LOW_POWER devices.
+        shadow: {
+          cascades: LOW_POWER ? 2 : 3,
+          maxDistance: LOW_POWER ? 40 : 60,
+        },
       }),
     );
     // A directional light shines along its object's forward axis: aim it with lookAt
@@ -315,6 +336,8 @@ export class Demo3DState extends State {
       size: RING_COUNT,
       geometry: { type: "cube", width: 0.35, height: 0.35, depth: 0.35 },
       material: { baseColor: 0xf2f2f2, roughness: 0.4, metallic: 0.1 },
+      // Hundreds of tiny shadow casters are drawn again for every shadow cascade
+      castShadow: !LOW_POWER,
     });
     ringObject.addComponent(this.ring);
     this.scene.addObject(ringObject);
@@ -446,8 +469,12 @@ export class Demo3DState extends State {
     const model = this.fox.getComponent(Model3DComponent);
     this.infoText.text = [
       "whiskerweb 3D demo",
-      "Drag to orbit, scroll to zoom, right-drag to pan",
-      "Click the fox or a shape",
+      Helpers.isTouchDevice()
+        ? "Drag to orbit, pinch to zoom and pan"
+        : "Drag to orbit, scroll to zoom, right-drag to pan",
+      Helpers.isTouchDevice()
+        ? "Tap the fox or a shape"
+        : "Click the fox or a shape",
       `Fox animation: ${model.currentAnimation}`,
     ].join("\n");
   }

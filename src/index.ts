@@ -182,6 +182,9 @@ async function main() {
         },
       ],
       devicePixelRatio: window.devicePixelRatio,
+      // Phone screens are often 2.5x to 3.5x; rendering past 2x costs a lot for
+      // little visible gain. (3D scenes can go lower still: see view3d.maxResolution.)
+      maxDevicePixelRatio: 2,
       gamePlatform: "offline",
       getLatestData(e: any[]): any {
         return e[0];
