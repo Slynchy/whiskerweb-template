@@ -101,7 +101,7 @@ const options = {
   define: {
     "process.env.NODE_ENV": serve ? '"development"' : '"production"',
     // Node's name for the global object, which webpack used to provide and some
-    // packages (and game code) still expect in the browser
+    // packages still expect in the browser
     global: "globalThis",
   },
   // A separate .map file, so only a browser with dev tools open downloads it (it is

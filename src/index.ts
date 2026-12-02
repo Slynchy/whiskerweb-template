@@ -8,7 +8,6 @@ import { DiscardTypes } from "./deckbuilder/Types/DiscardTypes";
 import { TargetType } from "./deckbuilder/Types/TargetType";
 import { CardEffectTypes } from "./deckbuilder/Types/CardEffectTypes";
 import { DamageTypes } from "./deckbuilder/Types/DamageTypes";
-import { NothingMainState } from "./nothing/NothingMainState";
 import { Demo3DState } from "./demo3d/Demo3DState";
 // import {Application, autoDetectRenderer, Container, Graphics} from "pixi.js";
 
@@ -18,7 +17,6 @@ async function main() {
   const engine = new Engine();
   await engine.init(
     new Demo3DState(),
-    // new NothingMainState(),
     // new TestState(),
     // new M22Scene("katawa_1.json"),
     // new HelldiversScene(),
