@@ -4,9 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "setup": "git submodule update --init && npm install && npm run framework:install",
     "start": "node esbuild.config.js --serve",
     "build": "npm run typecheck && node esbuild.config.js",
     "preview": "esbuild --servedir=dist --serve=8081",
+    "pretypecheck": "node -e \"require('./whiskerweb.paths').assertDependenciesInstalled()\"",
     "typecheck": "tsc --noEmit",
     "typecheck:watch": "tsc --noEmit --watch --preserveWatchOutput",
     "framework:install": "node -e \"require('child_process').execSync('npm install', { cwd: require('./whiskerweb.paths').root, stdio: 'inherit' })\"",

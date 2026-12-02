@@ -113,6 +113,7 @@ const options = {
 };
 
 async function main() {
+  framework.assertDependenciesInstalled();
   // Start from an empty dist/, so nothing lingers from earlier builds
   fs.rmSync(outdir, { recursive: true, force: true });
   copyStatic();

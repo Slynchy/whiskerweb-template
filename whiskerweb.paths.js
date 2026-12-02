@@ -32,19 +32,27 @@ if (!root) {
 // The framework's own dependencies (pixi.js, @pixi/3d, ...) are resolved from its
 // node_modules first, so the game and the framework always share one copy of Pixi.
 const nodeModules = path.join(root, "node_modules");
-const hasFrameworkDeps = fs.existsSync(path.join(nodeModules, "pixi.js"));
-const hasTemplateDeps = fs.existsSync(
-  path.resolve(__dirname, "node_modules", "pixi.js"),
-);
 
-if (!hasFrameworkDeps && !hasTemplateDeps) {
-  throw new Error(
-    `whiskerweb's dependencies are not installed. Run \`npm run framework:install\` ` +
-      `(or \`npm install\` inside ${root}).`,
+/**
+ * Throws a helpful error if the framework's dependencies haven't been installed yet.
+ * Called by the build, not when this file loads: `npm run framework:install` needs the
+ * paths below before those dependencies exist.
+ */
+function assertDependenciesInstalled() {
+  const hasFrameworkDeps = fs.existsSync(path.join(nodeModules, "pixi.js"));
+  const hasTemplateDeps = fs.existsSync(
+    path.resolve(__dirname, "node_modules", "pixi.js"),
   );
+  if (!hasFrameworkDeps && !hasTemplateDeps) {
+    throw new Error(
+      `whiskerweb's dependencies are not installed. Run \`npm run framework:install\` ` +
+        `(or \`npm install\` inside ${root}).`,
+    );
+  }
 }
 
 module.exports = {
+  assertDependenciesInstalled,
   /** Folder containing the framework's package.json */
   root,
   /** The framework's TypeScript entry point; "whiskerweb" is aliased to this */
