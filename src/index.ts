@@ -179,9 +179,11 @@ async function main() {
           type: LoaderType.PIXI,
         },
       ],
-      devicePixelRatio: window.devicePixelRatio,
-      // Phone screens are often 2.5x to 3.5x; rendering past 2x costs a lot for
-      // little visible gain. (3D scenes can go lower still: see view3d.maxResolution.)
+      // The canvas renders at the screen's devicePixelRatio by default (the engine
+      // reads it itself), up to this limit. Phone screens are often 2.5x to 3.5x, and
+      // rendering past 2x costs a lot for little visible gain. Set `resolution` to a
+      // number instead for a fixed value on every screen. (3D scenes can go lower
+      // still: see view3d.maxResolution.)
       maxDevicePixelRatio: 2,
       gamePlatform: "offline",
       getLatestData(e: any[]): any {
