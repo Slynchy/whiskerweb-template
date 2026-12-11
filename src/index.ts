@@ -8,7 +8,7 @@ import { DiscardTypes } from "./deckbuilder/Types/DiscardTypes";
 import { TargetType } from "./deckbuilder/Types/TargetType";
 import { CardEffectTypes } from "./deckbuilder/Types/CardEffectTypes";
 import { DamageTypes } from "./deckbuilder/Types/DamageTypes";
-import { NothingMainState } from "./nothing/NothingMainState";
+import { Demo3DState } from "./demo3d/Demo3DState";
 // import {Application, autoDetectRenderer, Container, Graphics} from "pixi.js";
 
 async function main() {
@@ -16,7 +16,7 @@ async function main() {
 
   const engine = new Engine();
   await engine.init(
-    new NothingMainState(),
+    new Demo3DState(),
     // new TestState(),
     // new M22Scene("katawa_1.json"),
     // new HelldiversScene(),
@@ -156,11 +156,15 @@ async function main() {
     //   turnStack: [],
     // }),
     {
-      renderType: "webgpu",
+      // WebGPU where the browser has it, falling back to WebGL automatically.
+      // Add ?renderer=webgl to the URL to try the WebGL path on a WebGPU browser.
+      renderType:
+        new URLSearchParams(window.location.search).get("renderer") === "webgl"
+          ? "webgl"
+          : "webgpu",
       adjustHeightForBannerAd: false,
       antialias: true,
       autoInitAnalytics: false,
-      autoInitFirebase: false,
       autoResize: "either",
       autoSave: 1000,
       autoStart: false,
@@ -174,7 +178,12 @@ async function main() {
           type: LoaderType.PIXI,
         },
       ],
-      devicePixelRatio: window.devicePixelRatio,
+      // The canvas renders at the screen's devicePixelRatio by default (the engine
+      // reads it itself), up to this limit. Phone screens are often 2.5x to 3.5x, and
+      // rendering past 2x costs a lot for little visible gain. Set `resolution` to a
+      // number instead for a fixed value on every screen. (3D scenes can go lower
+      // still: see view3d.maxResolution.)
+      maxDevicePixelRatio: 2,
       gamePlatform: "offline",
       getLatestData(e: any[]): any {
         return e[0];
@@ -183,12 +192,11 @@ async function main() {
       loadingScreenComponent: undefined,
       logErrors: "none",
       pauseOnFocusLoss: false,
-      printFatalErrorsToHTML: false,
       scaleMode: "linear",
       roundPixels: false,
-      sharedLoader: false,
-      sharedTicker: false,
       showFPSTracker: true,
+      // Add ?stats to the address for frame time, draw calls, triangles and uploads
+      showRenderStats: new URLSearchParams(window.location.search).has("stats"),
       width: window.innerWidth,
     },
   );
