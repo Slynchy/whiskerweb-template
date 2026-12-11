@@ -30,6 +30,12 @@
       "whiskerweb/dist/*": [
         "./src/lib/whiskerweb/src/*",
         "../whiskerweb/src/*"
+      ],
+      // The optional entry points: "whiskerweb/firebase", "whiskerweb/capacitor",
+      // "whiskerweb/gameanalytics", "whiskerweb/filters"
+      "whiskerweb/*": [
+        "./src/lib/whiskerweb/src/*",
+        "../whiskerweb/src/*"
       ]
     },
     // What importing an asset file gives (a file embedded in the script) is declared by
