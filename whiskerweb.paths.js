@@ -1,13 +1,16 @@
-// Locates the whiskerweb framework source, so the template compiles it straight from
-// TypeScript (edits to the framework show up on the next rebuild; no `npm link`, no
-// separate framework build step).
+// Locates the whiskerweb framework. A checkout of it is compiled straight from its
+// TypeScript source as part of the game (edits to the framework show up on the next
+// rebuild; no `npm link`, no separate framework build step); the npm package is used
+// as built, like any other dependency.
 //
 // Looked for, in order:
 //   1. $WHISKERWEB_PATH             - any checkout you point at
 //   2. ./src/lib/whiskerweb         - the git submodule (`git submodule update --init`)
 //   3. ../whiskerweb                - a sibling checkout, for working on both at once
+//   4. ./node_modules/whiskerweb    - the npm package (`npm install whiskerweb`)
 //
-// tsconfig.json lists the same two folders under "paths"; keep them in sync.
+// tsconfig.json lists folders 2 and 3 under "paths" and falls back to the npm package
+// the same way; keep the two in sync.
 const fs = require("fs");
 const path = require("path");
 
@@ -17,21 +20,29 @@ const candidates = [
   path.resolve(__dirname, "../whiskerweb"),
 ].filter(Boolean);
 
-const root = candidates.find((dir) =>
+const checkout = candidates.find((dir) =>
   fs.existsSync(path.join(dir, "src", "index.ts")),
 );
+const installed = path.resolve(__dirname, "node_modules", "whiskerweb");
+/** True when the framework is the npm package rather than a checkout */
+const packaged = !checkout && fs.existsSync(path.join(installed, "package.json"));
+const root = checkout || (packaged ? installed : null);
 
 if (!root) {
   throw new Error(
-    "whiskerweb source not found. Run `git submodule update --init` to fetch it " +
-      "into src/lib/whiskerweb, or set WHISKERWEB_PATH to a checkout.\nLooked in:\n  " +
-      candidates.join("\n  "),
+    "whiskerweb not found. Run `git submodule update --init` to fetch its source " +
+      "into src/lib/whiskerweb, or `npm install whiskerweb` to use the npm package, " +
+      "or set WHISKERWEB_PATH to a checkout.\nLooked in:\n  " +
+      [...candidates, installed].join("\n  "),
   );
 }
 
-// The framework's own dependencies (pixi.js, @pixi/3d, ...) are resolved from its
+// A checkout's own dependencies (pixi.js, @pixi/3d, ...) are resolved from its
 // node_modules first, so the game and the framework always share one copy of Pixi.
-const nodeModules = path.join(root, "node_modules");
+// The npm package's dependencies are in the game's node_modules, like its own.
+const nodeModules = packaged
+  ? path.resolve(__dirname, "node_modules")
+  : path.join(root, "node_modules");
 
 /**
  * Throws a helpful error if the framework's dependencies haven't been installed yet.
@@ -53,15 +64,19 @@ function assertDependenciesInstalled() {
 
 module.exports = {
   assertDependenciesInstalled,
+  packaged,
   /** Folder containing the framework's package.json */
   root,
-  /** The framework's TypeScript entry point; "whiskerweb" is aliased to this */
-  entry: path.join(root, "src", "index.ts"),
+  /**
+   * The framework's TypeScript entry point; "whiskerweb" is aliased to this.
+   * Undefined (as is `src`) for the npm package, which is resolved as any package is.
+   */
+  entry: packaged ? undefined : path.join(root, "src", "index.ts"),
   /**
    * The framework's source folder; deep imports written against the built package
    * ("whiskerweb/dist/engine/...") are aliased here so they keep working
    */
-  src: path.join(root, "src"),
+  src: packaged ? undefined : path.join(root, "src"),
   /** Where the framework's dependencies are installed */
   nodeModules,
 };

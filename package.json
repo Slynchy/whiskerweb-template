@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "setup": "git submodule update --init && npm install && npm run framework:install",
+    "setup:npm": "npm install && npm install whiskerweb",
     "start": "node esbuild.config.js --serve",
     "build": "npm run typecheck && node esbuild.config.js",
     "build:playable": "npm run typecheck && node esbuild.config.js --single-file",
@@ -14,7 +15,7 @@
     "pretypecheck": "node -e \"require('./whiskerweb.paths').assertDependenciesInstalled()\"",
     "typecheck": "tsc --noEmit",
     "typecheck:watch": "tsc --noEmit --watch --preserveWatchOutput",
-    "framework:install": "node -e \"require('child_process').execSync('npm install', { cwd: require('./whiskerweb.paths').root, stdio: 'inherit' })\"",
+    "framework:install": "node -e \"const f = require('./whiskerweb.paths'); if (f.packaged) console.log('whiskerweb is the npm package; nothing to install'); else require('child_process').execSync('npm install', { cwd: f.root, stdio: 'inherit' })\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
