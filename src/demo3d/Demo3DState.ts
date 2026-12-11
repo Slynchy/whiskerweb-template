@@ -484,7 +484,7 @@ export class Demo3DState extends State {
     super.onStep(_engine);
     if (!this.walker) return;
 
-    const seconds = _engine.getTicker().deltaMS / 1000;
+    const seconds = _engine.deltaSeconds;
     this.time += seconds;
 
     // Walk in a circle. Models face +Z, so turn to face along the path.

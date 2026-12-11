@@ -31,7 +31,14 @@
         "./src/lib/whiskerweb/src/*",
         "../whiskerweb/src/*"
       ]
-    }
+    },
+    // What importing an asset file gives (a file embedded in the script) is declared by
+    // the framework, in whichever of the two places it is
+    "typeRoots": [
+      "./node_modules/@types",
+      "./src/lib/whiskerweb/build/types",
+      "../whiskerweb/build/types"
+    ]
   },
   "include": ["src/**/*"],
   "exclude": ["src/lib/whiskerweb/node_modules", "src/lib/whiskerweb/dist"]

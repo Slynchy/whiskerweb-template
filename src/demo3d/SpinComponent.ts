@@ -6,8 +6,8 @@ import { Component3D, System } from "whiskerweb";
  */
 export class SpinSystem extends System {
   public static onStep(_dt: number, _component: SpinComponent): void {
-    const seconds = ENGINE.getTicker().deltaMS / 1000;
-    _component.parent.rotation.y += _component.speed * seconds;
+    // A 3D component's system is handed the frame's length in seconds
+    _component.parent.rotation.y += _component.speed * _dt;
   }
 }
 

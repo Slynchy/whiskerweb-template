@@ -165,7 +165,6 @@ async function main() {
       adjustHeightForBannerAd: false,
       antialias: true,
       autoInitAnalytics: false,
-      autoInitFirebase: false,
       autoResize: "either",
       autoSave: 1000,
       autoStart: false,
@@ -199,6 +198,8 @@ async function main() {
       sharedLoader: false,
       sharedTicker: false,
       showFPSTracker: true,
+      // Add ?stats to the address for frame time, draw calls, triangles and uploads
+      showRenderStats: new URLSearchParams(window.location.search).has("stats"),
       width: window.innerWidth,
     },
   );
